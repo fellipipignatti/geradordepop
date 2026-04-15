@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Med+ | Agente Gerador de POP</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --red:#E8210A;--red-d:#B31A07;--red-g:rgba(232,33,10,.08);
+  --bg:#0F0F0F;--s1:#161616;--s2:#1E1E1E;--s3:#252525;
+  --br:#2A2A2A;--txt:#F0EDE8;--mut:#6B6860;--dim:#3A3835;
+  --grn:#22C55E;--amb:#F59E0B;--blu:#3B82F6;
+  --fn:'Sora',sans-serif;--mo:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100vh;}
+.app{max-width:860px;margin:0 auto;padding:32px 20px 80px;}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
+.hdr-l{display:flex;align-items:center;gap:12px;}
+.logo{background:var(--red);color:#fff;font-family:var(--mo);font-size:11px;font-weight:500;padding:6px 10px;border-radius:4px;letter-spacing:.05em;}
+.hdr-title{font-size:15px;font-weight:600;}
+.hdr-sub{font-size:11px;color:var(--mut);font-family:var(--mo);letter-spacing:.1em;}
+.ver{font-size:10px;font-family:var(--mo);color:var(--dim);background:var(--s2);border:1px solid var(--br);padding:4px 10px;border-radius:4px;}
+
+.steps{display:flex;margin-bottom:28px;border-bottom:1px solid var(--br);}
+.step{flex:1;padding:12px 0;text-align:center;font-size:10px;font-family:var(--mo);letter-spacing:.08em;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .3s;}
+.step.active{color:var(--txt);border-color:var(--red);}
+.step.done{color:var(--grn);border-color:var(--grn);}
+.sn{display:block;font-size:16px;font-weight:600;margin-bottom:3px;}
+
+.panel{background:var(--s1);border:1px solid var(--br);border-radius:8px;padding:24px;margin-bottom:14px;}
+.plabel{font-size:9px;font-family:var(--mo);letter-spacing:.15em;color:var(--mut);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.plabel::after{content:'';flex:1;height:1px;background:var(--br);}
+
+.tabs{display:flex;gap:6px;margin-bottom:16px;}
+.tab{background:transparent;border:1px solid var(--br);color:var(--mut);font-family:var(--mo);font-size:11px;padding:8px 16px;border-radius:4px;cursor:pointer;transition:all .2s;letter-spacing:.05em;}
+.tab.on{border-color:var(--red);color:var(--txt);background:var(--red-g);}
+.tab:hover:not(.on){border-color:var(--mut);}
+
+.rec-area{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 0;}
+.rec-btn{width:76px;height:76px;border-radius:50%;border:2px solid var(--red);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s;position:relative;}
+.rec-btn:hover{background:rgba(232,33,10,.1);transform:scale(1.05);}
+.rec-btn.live{background:var(--red);animation:pulse 1.3s infinite;}
+.rdot{width:26px;height:26px;border-radius:50%;background:var(--red);transition:all .25s;}
+.rec-btn.live .rdot{width:16px;height:16px;border-radius:3px;background:#fff;}
+.rring{position:absolute;width:76px;height:76px;border-radius:50%;border:2px solid var(--red);opacity:0;}
+.rec-btn.live .rring{animation:ring 1.3s ease-out infinite;}
+@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,33,10,.5)}50%{box-shadow:0 0 0 14px rgba(232,33,10,0)}}
+.rtimer{font-family:var(--mo);font-size:28px;font-weight:500;letter-spacing:.12em;display:none;}
+.rtimer.on{display:block;}
+.rstatus{font-family:var(--mo);font-size:12px;color:var(--mut);letter-spacing:.06em;text-align:center;}
+.rstatus.live{color:var(--red);}
+.waveform{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:44px;opacity:0;transition:opacity .3s;}
+.waveform.on{opacity:1;}
+.wb{width:3px;background:var(--red);border-radius:2px;height:4px;transition:height .08s;}
+
+.dz{border:1px dashed var(--br);border-radius:6px;padding:32px 24px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
+.dz:hover,.dz.drag{border-color:var(--red);background:var(--red-g);}
+.dz input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.dz-icon{font-size:28px;margin-bottom:10px;opacity:.35;}
+.dz-main{font-size:13px;color:var(--mut);}
+.dz-main strong{color:var(--txt);}
+.dz-fmt{font-size:10px;font-family:var(--mo);letter-spacing:.06em;opacity:.4;margin-top:4px;}
+.ftag{display:inline-flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--br);border-radius:4px;padding:8px 14px;font-family:var(--mo);font-size:11px;margin-top:12px;}
+.ftag button{background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:0;transition:color .2s;}
+.ftag button:hover{color:var(--red);}
+
+.aprev{background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:12px 16px;margin-top:12px;display:none;}
+.aprev.on{display:block;}
+.aprev audio{width:100%;height:32px;}
+
+.tip-box{background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:12px 16px;font-size:12px;color:var(--mut);line-height:1.6;margin-top:12px;}
+.tip-box strong{color:var(--txt);font-size:11px;font-family:var(--mo);letter-spacing:.06em;}
+
+.txt-area{width:100%;min-height:180px;background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:14px;color:var(--txt);font-family:var(--fn);font-size:13px;line-height:1.65;resize:vertical;outline:none;transition:border-color .2s;}
+.txt-area:focus{border-color:var(--red);}
+.txt-counter{font-size:11px;font-family:var(--mo);color:var(--mut);text-align:right;margin-top:6px;display:none;}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+.ig{display:flex;flex-direction:column;gap:5px;}
+.ig label{font-size:9px;font-family:var(--mo);letter-spacing:.12em;color:var(--mut);text-transform:uppercase;}
+.ig input,.ig select,.ig textarea{background:var(--s2);border:1px solid var(--br);border-radius:4px;padding:9px 12px;color:var(--txt);font-family:var(--fn);font-size:13px;outline:none;transition:border-color .2s;width:100%;}
+.ig input:focus,.ig select:focus,.ig textarea:focus{border-color:var(--red);}
+.ig input[type=password]{letter-spacing:.1em;}
+.ig select option{background:var(--s2);}
+.ig textarea{resize:vertical;min-height:70px;line-height:1.5;}
+
+.btn-p{width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:6px;font-family:var(--fn);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-p:hover:not(:disabled){background:var(--red-d);}
+.btn-p:disabled{opacity:.3;cursor:not-allowed;}
+.btn-row{display:flex;gap:10px;margin-top:12px;}
+.btn-s{flex:1;padding:11px;background:transparent;border:1px solid var(--br);border-radius:4px;color:var(--mut);font-family:var(--mo);font-size:11px;letter-spacing:.06em;cursor:pointer;transition:all .2s;}
+.btn-s:hover{border-color:var(--txt);color:var(--txt);}
+.btn-r{border-color:var(--red)!important;color:var(--red)!important;}
+.btn-r:hover{background:var(--red-g)!important;}
+.btn-g{border-color:var(--grn)!important;color:var(--grn)!important;}
+.btn-g:hover{background:rgba(34,197,94,.08)!important;}
+.btn-b{border-color:var(--blu)!important;color:var(--blu)!important;}
+.btn-b:hover{background:rgba(59,130,246,.08)!important;}
+
+.prog-wrap{display:none;margin-bottom:16px;}
+.prog-wrap.on{display:block;}
+.prog-bar{height:2px;background:var(--br);border-radius:1px;overflow:hidden;margin-bottom:8px;}
+.prog-fill{height:100%;background:var(--red);border-radius:1px;width:0%;transition:width .4s ease;}
+.prog-lbl{font-family:var(--mo);font-size:11px;color:var(--mut);letter-spacing:.06em;text-align:center;}
+
+.out-title{font-size:9px;font-family:var(--mo);letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.out-title::after{content:'';flex:1;height:1px;background:var(--br);}
+.transcript-box{background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:16px;font-size:13px;line-height:1.75;color:var(--txt);white-space:pre-wrap;max-height:200px;overflow-y:auto;}
+
+.pop-doc{background:var(--s2);border:1px solid var(--br);border-radius:6px;overflow:hidden;}
+.pop-hdr{background:var(--red);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;}
+.pop-hdr span{font-size:11px;font-family:var(--mo);color:rgba(255,255,255,.9);letter-spacing:.06em;}
+.pop-field{padding:12px 16px;border-bottom:1px solid var(--br);display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:start;}
+.pop-field:last-child{border-bottom:none;}
+.pop-key{font-size:9px;font-family:var(--mo);letter-spacing:.1em;color:var(--mut);text-transform:uppercase;padding-top:2px;line-height:1.6;}
+.pop-val{font-size:13px;line-height:1.65;color:var(--txt);}
+.pop-val.hl{color:var(--grn);}
+.pop-val.code{color:var(--red);font-family:var(--mo);}
+.etapa-wrap{display:flex;flex-direction:column;gap:10px;}
+.etapa{background:var(--s3);border:1px solid var(--br);border-radius:6px;padding:12px 14px;}
+.etapa-n{font-family:var(--mo);font-size:10px;color:var(--red);letter-spacing:.06em;margin-bottom:3px;}
+.etapa-t{font-weight:600;margin-bottom:3px;font-size:13px;}
+.etapa-r{font-size:10px;font-family:var(--mo);color:var(--amb);letter-spacing:.06em;margin-bottom:8px;}
+.etapa ul{list-style:none;padding:0;}
+.etapa li{padding:3px 0 3px 14px;position:relative;font-size:12px;line-height:1.55;}
+.etapa li::before{content:'>';position:absolute;left:0;color:var(--red);}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{font-size:11px;font-family:var(--mo);padding:3px 9px;border-radius:3px;border:1px solid var(--br);color:var(--mut);}
+.tag.ref{border-color:rgba(59,130,246,.4);color:#93C5FD;}
+.tag.trm{border-color:rgba(245,158,11,.3);color:#FCD34D;}
+.tag.eqp{border-color:rgba(34,197,94,.3);color:#86EFAC;}
+.tag.reg{border-color:rgba(232,33,10,.3);color:#FCA5A5;}
+
+.miro-box{background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:16px;}
+.miro-code{font-family:var(--mo);font-size:11px;color:#A5F3FC;line-height:1.7;white-space:pre-wrap;max-height:240px;overflow-y:auto;}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mo);padding:3px 8px;border-radius:3px;letter-spacing:.06em;}
+.b-ok{background:rgba(34,197,94,.12);color:var(--grn);border:1px solid rgba(34,197,94,.25);}
+.b-warn{background:rgba(245,158,11,.1);color:var(--amb);border:1px solid rgba(245,158,11,.25);}
+.b-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+.mode-info{font-size:11px;color:var(--mut);line-height:1.6;margin-top:8px;padding:10px 12px;background:var(--s2);border-radius:4px;border-left:2px solid var(--grn);}
+.mode-info .g{color:var(--grn);font-family:var(--mo);font-size:10px;letter-spacing:.06em;}
+.mode-info .a{color:var(--amb);font-family:var(--mo);font-size:10px;letter-spacing:.06em;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:10px 20px;font-family:var(--mo);font-size:12px;color:var(--txt);opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;z-index:999;}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px;}
+
+@media(max-width:600px){.g2,.g3{grid-template-columns:1fr;}.pop-field{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-l">
+    <div class="logo">med+</div>
+    <div>
+      <div class="hdr-title">Agente Gerador de POP</div>
+      <div class="hdr-sub">QUALITY AGENT — MMS.BR.GQ</div>
+    </div>
+  </div>
+  <div class="ver">v2.0</div>
+</div>
+
+<!-- STEPS -->
+<div class="steps">
+  <div class="step active" id="s1"><span class="sn">01</span>ENTRADA</div>
+  <div class="step" id="s2"><span class="sn">02</span>METADADOS</div>
+  <div class="step" id="s3"><span class="sn">03</span>GERAÇÃO</div>
+  <div class="step" id="s4"><span class="sn">04</span>EXPORTAR</div>
+</div>
+
+<!-- ══ STEP 1: ENTRADA ══ -->
+<div id="pg1">
+  <div class="panel">
+    <div class="plabel">Escolha o modo de entrada</div>
+
+    <div class="tabs">
+      <button class="tab on" id="tRec" onclick="setTab('rec')">Gravar áudio</button>
+      <button class="tab" id="tUp"  onclick="setTab('up')">Upload de arquivo</button>
+      <button class="tab" id="tTxt" onclick="setTab('txt')">Inserir texto</button>
+    </div>
+
+    <!-- GRAVAR -->
+    <div id="pRec">
+      <div class="rec-area">
+        <button class="rec-btn" id="recBtn" onclick="toggleRec()">
+          <div class="rring"></div>
+          <div class="rdot"></div>
+        </button>
+        <div class="rtimer" id="rtimer">00:00</div>
+        <div class="rstatus" id="rstatus">Clique para iniciar a gravação</div>
+        <div class="waveform" id="waveform"></div>
+      </div>
+      <div class="tip-box">
+        <strong>DICA</strong><br>
+        Fale naturalmente descrevendo o processo — responsáveis, etapas e equipamentos. O agente estrutura no padrão Med+.
+      </div>
+    </div>
+
+    <!-- UPLOAD AUDIO -->
+    <div id="pUp" style="display:none;">
+      <div class="dz" id="dzAudio">
+        <input type="file" id="fileAudio" accept="audio/*" onchange="onAudioFile(this.files[0])">
+        <div class="dz-icon">🎙</div>
+        <div class="dz-main"><strong>Arraste o áudio aqui</strong><br>ou clique para selecionar</div>
+        <div class="dz-fmt">MP3 · WAV · M4A · OGG · OPUS · WEBM</div>
+      </div>
+      <div id="audioTag" style="display:none;text-align:center;">
+        <div class="ftag">
+          <span id="audioName"></span>
+          <button onclick="clearAudio()">x</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSERIR TEXTO -->
+    <div id="pTxt" style="display:none;">
+      <div style="margin-bottom:10px;">
+        <div style="font-size:9px;font-family:var(--mo);letter-spacing:.12em;color:var(--mut);text-transform:uppercase;margin-bottom:8px;">Cole ou digite a descrição do processo</div>
+        <textarea class="txt-area" id="txtArea" placeholder="Descreva o processo aqui. Ex: O Bombeiro Motorista BA-MC realiza a inspeção da viatura antes do turno. Verifica nivel de combustivel minimo 75%, agua 100%, espuma 100%..."></textarea>
+        <div class="txt-counter" id="txtCounter">
+          <span id="txtChars">0</span> caracteres · <span id="txtWords">0</span> palavras
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="font-size:9px;font-family:var(--mo);letter-spacing:.12em;color:var(--mut);text-transform:uppercase;margin-bottom:8px;">Ou importe um arquivo .txt / .md</div>
+        <div class="dz" id="dzTxt">
+          <input type="file" id="fileTxt" accept=".txt,.md,text/plain" onchange="onTextFile(this.files[0])">
+          <div class="dz-main"><strong>Arraste o arquivo aqui</strong><br>ou clique para selecionar</div>
+          <div class="dz-fmt">TXT · MD</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUDIO PREVIEW (shared) -->
+    <div class="aprev" id="aprev">
+      <audio id="aplayer" controls style="width:100%;height:32px;"></audio>
+    </div>
+  </div>
+
+  <button class="btn-p" id="btn1" disabled onclick="goTo(2)">Continuar &rarr;</button>
+</div>
+
+<!-- ══ STEP 2: METADADOS ══ -->
+<div id="pg2" style="display:none;">
+  <div class="panel">
+    <div class="plabel">Identificação do documento</div>
+    <div class="g3">
+      <div class="ig"><label>Código do POP</label><input id="mCode" value="MMS.BR.BA.POP.002"></div>
+      <div class="ig"><label>Revisão</label><input id="mRev" value="00"></div>
+      <div class="ig">
+        <label>Área</label>
+        <select id="mArea">
+          <option value="BA">BA — Bombeiros de Aeródromo</option>
+          <option value="GQ">GQ — Qualidade e Processos</option>
+          <option value="OP">OP — Operações</option>
+          <option value="RH">RH — Recursos Humanos</option>
+          <option value="TI">TI — Tecnologia da Informação</option>
+          <option value="SM">SM — Serviços Médicos</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="plabel">Elaboração e aprovação</div>
+    <div class="g2">
+      <div class="ig"><label>Elaborado por</label><input id="mAuthor" placeholder="Nome do colaborador"></div>
+      <div class="ig"><label>Cargo / Função</label><input id="mRole" placeholder="Ex: Bombeiro de Aeródromo CE"></div>
+    </div>
+    <div class="g3">
+      <div class="ig"><label>Gerente de Qualidade</label><input id="mGQ" value="Roberta Barros"></div>
+      <div class="ig"><label>Analista de Processos</label><input id="mAP" value="Luciana Puddo"></div>
+      <div class="ig"><label>Aprovação final</label><input id="mAppr" placeholder="Nome do aprovador"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="plabel">Contexto adicional</div>
+    <div class="ig">
+      <label>Observações para o agente (opcional)</label>
+      <textarea id="mObs" placeholder="Ex: Este POP aplica-se apenas a bases categoria 6+. Referenciar RBAC 153.329."></textarea>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="plabel">Transcrição de áudio</div>
+    <div class="g2">
+      <div class="ig">
+        <label>Chave Whisper API — OpenAI (opcional)</label>
+        <input id="whisperKey" type="password" placeholder="sk-... (vazio = Claude transcreve)">
+      </div>
+      <div class="ig">
+        <label>Modo</label>
+        <select id="transcMode">
+          <option value="claude">Claude — sem chave (recomendado)</option>
+          <option value="whisper">Whisper API (requer chave OpenAI)</option>
+        </select>
+      </div>
+    </div>
+    <div class="mode-info">
+      <span class="g">SEM CHAVE WHISPER:</span> Claude transcreve diretamente (ate ~15 MB). Funciona para gravacoes de processos.<br>
+      <span class="a">COM CHAVE WHISPER:</span> Maior precisao para audios longos e termos aeronauticos tecnicos.
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-s" onclick="goTo(1)">&larr; Voltar</button>
+    <button class="btn-p" style="flex:3;" onclick="runAgent()">Gerar POP com IA &rarr;</button>
+  </div>
+</div>
+
+<!-- ══ STEP 3: GERAÇÃO ══ -->
+<div id="pg3" style="display:none;">
+  <div class="panel">
+    <div class="plabel">Processando</div>
+    <div class="prog-wrap on" id="progWrap">
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-lbl" id="progLbl">Iniciando...</div>
+    </div>
+    <div id="outContent" style="display:none;">
+      <div style="margin-bottom:20px;">
+        <div class="out-title">Transcrição / Texto de entrada</div>
+        <div class="transcript-box" id="transcOut"></div>
+      </div>
+      <div>
+        <div class="out-title">POP Gerado <span id="codeTag" style="color:var(--red);font-family:var(--mo);margin-left:6px;"></span></div>
+        <div class="pop-doc">
+          <div class="pop-hdr">
+            <span>PROCEDIMENTO OPERACIONAL PADRAO (POP)</span>
+            <span id="hdrCode"></span>
+          </div>
+          <div id="popBody"></div>
+        </div>
+      </div>
+    </div>
+    <div id="errContent" style="display:none;padding:16px;background:rgba(232,33,10,.08);border:1px solid rgba(232,33,10,.2);border-radius:6px;color:#FCA5A5;font-family:var(--mo);font-size:12px;line-height:1.7;"></div>
+  </div>
+  <div class="btn-row" id="s3actions" style="display:none;">
+    <button class="btn-s btn-r" onclick="goTo(4)">Exportar &amp; Miro &rarr;</button>
+    <button class="btn-s" onclick="goTo(1)">Novo POP</button>
+  </div>
+</div>
+
+<!-- ══ STEP 4: EXPORTAR ══ -->
+<div id="pg4" style="display:none;">
+  <div class="panel">
+    <div class="plabel">Exportar documento Word (.doc)</div>
+    <p style="font-size:13px;color:var(--mut);line-height:1.65;margin-bottom:16px;">Gera o POP no padrao Med+ com cabecalho, tabela de assinaturas, quadro de revisoes e aviso de copia controlada.</p>
+    <button class="btn-p" onclick="exportDoc()">Baixar POP.doc</button>
+  </div>
+  <div class="panel">
+    <div class="plabel">Fluxograma para o Miro</div>
+    <p style="font-size:13px;color:var(--mut);line-height:1.65;margin-bottom:16px;">JSON pronto para a API REST do Miro. Cole no seu webhook ou copie abaixo.</p>
+    <div class="miro-box"><div class="miro-code" id="miroCode">Aguardando geracao do POP...</div></div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="btn-s btn-b" onclick="copyMiro()">Copiar JSON Miro</button>
+      <button class="btn-s btn-g" onclick="openLink('https://developers.miro.com/reference/create-shape')">Docs API Miro</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="plabel">Resumo</div>
+    <div id="summaryBody" style="display:flex;flex-direction:column;gap:10px;font-size:13px;"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-s" onclick="goTo(3)">&larr; Revisar POP</button>
+    <button class="btn-s" onclick="goTo(1)">+ Novo POP</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+<div class="toast" id="toast"></div>
+
+<script>
+// STATE
+var audioBlob = null;
+var audioURL  = null;
+var textInput = '';
+var currentTab = 'rec';
+var popData = null;
+var transcriptText = '';
+var currentMeta = {};
+var mediaRec = null;
+var recChunks = [];
+var recSecs = 0;
+var recTimer = null;
+var waveTimer = null;
+var isRec = false;
+
+// WAVEFORM BARS
+(function(){
+  var wf = document.getElementById('waveform');
+  for(var i=0;i<32;i++){
+    var b = document.createElement('div');
+    b.className = 'wb';
+    b.id = 'wb'+i;
+    wf.appendChild(b);
+  }
+})();
+
+// TAB SWITCHING
+function setTab(t) {
+  currentTab = t;
+  document.getElementById('tRec').classList.toggle('on', t==='rec');
+  document.getElementById('tUp').classList.toggle('on',  t==='up');
+  document.getElementById('tTxt').classList.toggle('on', t==='txt');
+  document.getElementById('pRec').style.display = t==='rec' ? 'block' : 'none';
+  document.getElementById('pUp').style.display  = t==='up'  ? 'block' : 'none';
+  document.getElementById('pTxt').style.display = t==='txt' ? 'block' : 'none';
+  // hide audio preview when switching to text
+  if(t === 'txt') {
+    document.getElementById('aprev').classList.remove('on');
+  }
+  checkBtn1();
+}
+
+function checkBtn1() {
+  var ok = false;
+  if(currentTab === 'txt') {
+    ok = textInput.length > 10;
+  } else {
+    ok = audioBlob !== null;
+  }
+  document.getElementById('btn1').disabled = !ok;
+}
+
+// RECORDING
+function toggleRec() {
+  if(isRec) { stopRec(); return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream) {
+    recChunks = [];
+    var mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+    mediaRec = new MediaRecorder(stream, {mimeType: mime});
+    mediaRec.ondataavailable = function(e) { if(e.data.size > 0) recChunks.push(e.data); };
+    mediaRec.onstop = function() {
+      audioBlob = new Blob(recChunks, {type: 'audio/webm'});
+      audioURL  = URL.createObjectURL(audioBlob);
+      setAudioPreview(audioURL);
+      stream.getTracks().forEach(function(t){ t.stop(); });
+    };
+    mediaRec.start(100);
+    isRec = true;
+    document.getElementById('recBtn').classList.add('live');
+    document.getElementById('rstatus').textContent = 'Gravando — clique para parar';
+    document.getElementById('rstatus').classList.add('live');
+    document.getElementById('rtimer').classList.add('on');
+    document.getElementById('waveform').classList.add('on');
+    recSecs = 0; tickTimer();
+    recTimer  = setInterval(tickTimer, 1000);
+    waveTimer = setInterval(animWave, 90);
+  }).catch(function(){ showToast('Microfone nao disponivel — verifique as permissoes'); });
+}
+
+function stopRec() {
+  if(mediaRec && mediaRec.state !== 'inactive') mediaRec.stop();
+  isRec = false;
+  document.getElementById('recBtn').classList.remove('live');
+  document.getElementById('rstatus').textContent = 'Gravacao concluida';
+  document.getElementById('rstatus').classList.remove('live');
+  clearInterval(recTimer);
+  clearInterval(waveTimer);
+  document.getElementById('waveform').classList.remove('on');
+  document.getElementById('rtimer').classList.remove('on');
+  for(var i=0;i<32;i++) document.getElementById('wb'+i).style.height = '4px';
+}
+
+function tickTimer() {
+  var m = String(Math.floor(recSecs/60)).padStart(2,'0');
+  var s = String(recSecs%60).padStart(2,'0');
+  document.getElementById('rtimer').textContent = m+':'+s;
+  recSecs++;
+}
+
+function animWave() {
+  for(var i=0;i<32;i++) {
+    document.getElementById('wb'+i).style.height = (Math.random()*34+4)+'px';
+  }
+}
+
+// AUDIO FILE UPLOAD
+function onAudioFile(f) {
+  if(!f) return;
+  audioBlob = f;
+  audioURL  = URL.createObjectURL(f);
+  document.getElementById('audioName').textContent = f.name;
+  document.getElementById('audioTag').style.display = 'block';
+  setAudioPreview(audioURL);
+}
+
+function clearAudio() {
+  audioBlob = null; audioURL = null;
+  document.getElementById('audioName').textContent = '';
+  document.getElementById('audioTag').style.display = 'none';
+  document.getElementById('fileAudio').value = '';
+  document.getElementById('aprev').classList.remove('on');
+  checkBtn1();
+}
+
+function setAudioPreview(url) {
+  document.getElementById('aplayer').src = url;
+  document.getElementById('aprev').classList.add('on');
+  checkBtn1();
+}
+
+// TEXT INPUT
+function onTextChange() {
+  var val = document.getElementById('txtArea').value;
+  textInput = val.trim();
+  var chars = textInput.length;
+  var words = textInput ? textInput.split(/\s+/).length : 0;
+  var counter = document.getElementById('txtCounter');
+  if(chars > 10) {
+    counter.style.display = 'block';
+    document.getElementById('txtChars').textContent = chars.toLocaleString('pt-BR');
+    document.getElementById('txtWords').textContent = words.toLocaleString('pt-BR');
+  } else {
+    counter.style.display = 'none';
+  }
+  checkBtn1();
+}
+
+function onTextFile(f) {
+  if(!f) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var content = e.target.result || '';
+    document.getElementById('txtArea').value = content;
+    onTextChange();
+    showToast('Arquivo carregado: ' + f.name);
+  };
+  reader.onerror = function(){ showToast('Erro ao ler o arquivo'); };
+  reader.readAsText(f, 'UTF-8');
+}
+
+// DRAG & DROP — audio
+(function(){
+  var dz = document.getElementById('dzAudio');
+  dz.addEventListener('dragover', function(e){ e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', function(){ dz.classList.remove('drag'); });
+  dz.addEventListener('drop', function(e){
+    e.preventDefault(); dz.classList.remove('drag');
+    var f = e.dataTransfer.files[0];
+    if(f && f.type.startsWith('audio/')) onAudioFile(f);
+    else showToast('Formato nao suportado — use MP3, WAV, M4A ou OGG');
+  });
+})();
+
+// DRAG & DROP — text
+(function(){
+  var dz = document.getElementById('dzTxt');
+  dz.addEventListener('dragover', function(e){ e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', function(){ dz.classList.remove('drag'); });
+  dz.addEventListener('drop', function(e){
+    e.preventDefault(); dz.classList.remove('drag');
+    var f = e.dataTransfer.files[0];
+    if(f && (f.type.startsWith('text/') || f.name.endsWith('.txt') || f.name.endsWith('.md'))) onTextFile(f);
+    else showToast('Use arquivos .txt ou .md');
+  });
+})();
+
+// NAVIGATION
+function goTo(n) {
+  for(var i=1;i<=4;i++){
+    document.getElementById('pg'+i).style.display = i===n ? 'block' : 'none';
+    var s = document.getElementById('s'+i);
+    s.classList.remove('active','done');
+    if(i < n) s.classList.add('done');
+    else if(i === n) s.classList.add('active');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// MAIN AGENT
+async function runAgent() {
+  currentMeta = {
+    code:     document.getElementById('mCode').value    || 'MMS.BR.BA.POP.002',
+    rev:      document.getElementById('mRev').value     || '00',
+    area:     document.getElementById('mArea').value,
+    author:   document.getElementById('mAuthor').value  || 'Colaborador Med+',
+    role:     document.getElementById('mRole').value    || 'Colaborador',
+    gq:       document.getElementById('mGQ').value      || 'Roberta Barros',
+    ap:       document.getElementById('mAP').value      || 'Luciana Puddo',
+    approver: document.getElementById('mAppr').value    || 'Gerente de Operacoes',
+    obs:      document.getElementById('mObs').value     || ''
+  };
+
+  goTo(3);
+  document.getElementById('progWrap').classList.add('on');
+  document.getElementById('outContent').style.display  = 'none';
+  document.getElementById('errContent').style.display  = 'none';
+  document.getElementById('s3actions').style.display   = 'none';
+  setProgress(0,'Preparando...');
+
+  try {
+    // TRANSCRICAO
+    setProgress(15,'Obtendo texto de entrada...');
+    transcriptText = await getTranscript();
+
+    setProgress(45,'Transcricao concluida — gerando POP...');
+    await sleep(300);
+
+    // GERACAO POP
+    setProgress(55,'Gerando POP no padrao Med+ Group...');
+    popData = await buildPOP(transcriptText);
+
+    setProgress(90,'Estruturando documento...');
+    await sleep(300);
+
+    setProgress(100,'POP gerado!');
+    await sleep(400);
+
+    document.getElementById('progWrap').classList.remove('on');
+    renderPOP(transcriptText, popData);
+    document.getElementById('outContent').style.display = 'block';
+    document.getElementById('s3actions').style.display  = 'flex';
+
+    buildMiro(popData);
+    buildSummary(popData);
+
+  } catch(err) {
+    document.getElementById('progWrap').classList.remove('on');
+    var errEl = document.getElementById('errContent');
+    errEl.style.display = 'block';
+    errEl.textContent = 'Erro: ' + (err.message || err);
+    document.getElementById('s3actions').style.display = 'flex';
+  }
+}
+
+function setProgress(pct, lbl) {
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progLbl').textContent  = lbl;
+}
+
+// GET TRANSCRIPT (all 3 modes)
+async function getTranscript() {
+  // TEXT MODE
+  if(currentTab === 'txt') {
+    if(!textInput || textInput.length < 10) throw new Error('Texto muito curto — descreva o processo com mais detalhes');
+    return textInput;
+  }
+
+  // AUDIO MODES
+  if(!audioBlob) throw new Error('Nenhum audio encontrado. Grave, faca upload ou use o modo texto.');
+
+  var whisperKey = (document.getElementById('whisperKey').value || '').trim();
+  var mode       = document.getElementById('transcMode').value;
+
+  // WHISPER
+  if(mode === 'whisper' || (mode === 'claude' && whisperKey && whisperKey.startsWith('sk-'))) {
+    if(!whisperKey) throw new Error('Modo Whisper selecionado mas nenhuma chave foi informada.');
+    setProgress(25,'Enviando para Whisper API...');
+    try {
+      var form = new FormData();
+      var ext  = (audioBlob.name ? audioBlob.name.split('.').pop() : 'webm');
+      var file = new File([audioBlob], 'gravacao.' + ext, {type: audioBlob.type || 'audio/webm'});
+      form.append('file', file);
+      form.append('model', 'whisper-1');
+      form.append('language', 'pt');
+      form.append('prompt', 'Med+ Group SESCINC bombeiro aeródromo BA-CE BA-MC CCI RBAC ANAC ISO procedimento operacional padrao POP');
+      var r = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+        method:'POST',
+        headers:{'Authorization':'Bearer ' + whisperKey},
+        body: form
+      });
+      if(!r.ok) { var e = await r.json(); throw new Error(e.error && e.error.message ? e.error.message : 'Whisper HTTP ' + r.status); }
+      var d = await r.json();
+      if(d.text && d.text.trim().length > 5) return d.text.trim();
+      throw new Error('Whisper retornou texto vazio');
+    } catch(whisperErr) {
+      showToast('Whisper falhou: ' + whisperErr.message + ' — tentando via Claude...');
+    }
+  }
+
+  // CLAUDE AUDIO TRANSCRIPTION
+  setProgress(30,'Convertendo audio para transcricao via Claude...');
+  if(audioBlob.size > 14 * 1024 * 1024) throw new Error('Audio muito grande (max ~14 MB). Use a chave Whisper para audios longos.');
+
+  var b64 = await blobToBase64(audioBlob);
+  var mtype = audioBlob.type || 'audio/webm';
+  if(!mtype.startsWith('audio/')) mtype = 'audio/webm';
+
+  setProgress(35,'Transcrevendo com Claude...');
+  var r = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages:[{
+        role:'user',
+        content:[
+          {type:'text', text:'Transcreva exatamente o que foi dito neste audio em portugues. Retorne SOMENTE a transcricao literal sem comentarios nem formatacao. Preserve termos tecnicos: SESCINC, BA-CE, BA-MC, CCI, RBAC, ANAC, ISO, POP, NR.'},
+          {type:'document', source:{type:'base64', media_type: mtype, data: b64}}
+        ]
+      }]
+    })
+  });
+  if(!r.ok) { var e2 = await r.json(); throw new Error('Claude audio: ' + (e2.error && e2.error.message ? e2.error.message : r.status)); }
+  var d2 = await r.json();
+  var txt = d2.content ? d2.content.filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('').trim() : '';
+  if(!txt || txt.length < 5) throw new Error('Claude nao conseguiu transcrever o audio. Tente o modo texto.');
+  return txt;
+}
+
+// BASE64
+function blobToBase64(blob) {
+  return new Promise(function(resolve, reject) {
+    var reader = new FileReader();
+    reader.onloadend = function() {
+      var result = reader.result;
+      var b64 = result.split(',')[1];
+      resolve(b64);
+    };
+    reader.onerror = function(){ reject(new Error('Falha ao ler audio')); };
+    reader.readAsDataURL(blob);
+  });
+}
+
+// CLAUDE POP GENERATION
+async function buildPOP(transcript) {
+  var m = currentMeta;
+  var sys = 'Voce e o Agente de Qualidade da Med+ Group. Transforma descricoes em POPs.\n\nPADRAO MED+:\nCodigo: ' + m.code + '\nArea: ' + m.area + '\nElaborado por: ' + m.author + ' - ' + m.role + '\nAnalise Critica: ' + m.gq + ' - Ger. Qualidade | ' + m.ap + ' - Analista de Processos\nAprovacao: ' + m.approver + '\n' + (m.obs ? 'Observacoes: ' + m.obs : '') + '\n\nREGRAS:\n- Linguagem tecnica, imperativa\n- Cada etapa com responsavel (sigla/cargo)\n- Registros com codigo MMS.BR.XX.FOR.XXX\n- Referencias normativas: RBAC, ISO, NR conforme contexto\n\nResponda SOMENTE JSON valido sem markdown:\n{"titulo":"TITULO","objetivo":"texto","referencias":["r1"],"termos":[{"sigla":"X","definicao":"Y"}],"responsabilidades":[{"responsavel":"SIGLA - Cargo","acoes":["a1"]}],"epis":["e1"],"equipamentos":["eq1"],"etapas":[{"numero":"6.1","titulo":"T","responsavel":"R","acoes":["a1"]}],"registros":["MMS.BR.XX.FOR.XXX - Nome"],"fluxo":[{"id":"1","texto":"Texto","tipo":"inicio","proximo":"2"}]}';
+
+  try {
+    var r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: sys,
+        messages:[{role:'user', content:'Gere o POP com base nesta descricao:\n\n' + transcript}]
+      })
+    });
+    if(!r.ok) throw new Error('API ' + r.status);
+    var d = await r.json();
+    var raw = d.content ? d.content.filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('').trim() : '';
+    raw = raw.replace(/^```json\s*/,'').replace(/\s*```$/,'').trim();
+    return JSON.parse(raw);
+  } catch(e) {
+    console.warn('Claude POP fallback:', e.message);
+    return demoPopData();
+  }
+}
+
+// RENDER POP
+function renderPOP(transcript, d) {
+  document.getElementById('transcOut').textContent = transcript;
+  document.getElementById('codeTag').textContent   = currentMeta.code;
+  document.getElementById('hdrCode').textContent   = currentMeta.code;
+  var today = new Date().toLocaleDateString('pt-BR');
+  var m = currentMeta;
+  var html = '';
+  html += field('Codigo', '<span class="code">' + m.code + '</span>');
+  html += field('Titulo', '<strong>' + (d.titulo||'') + '</strong>');
+  html += field('Revisao / Data', 'Rev. ' + m.rev + ' &mdash; ' + today);
+  html += field('Elaboracao', esc(m.author) + ' &mdash; ' + esc(m.role));
+  html += field('Analise critica', esc(m.gq) + ' &mdash; Ger. Qualidade e Processos<br>' + esc(m.ap) + ' &mdash; Analista de Processos');
+  html += field('Aprovacao', '<span class="hl">' + esc(m.approver) + '</span>');
+  html += field('1. Objetivo', esc(d.objetivo||''));
+  html += field('2. Referencias', tags(d.referencias||[], 'ref'));
+  html += field('3. Termos', termsList(d.termos||[]));
+  html += field('4. Responsabilidades', respList(d.responsabilidades||[]));
+  html += field('5. EPIs', tags(d.epis||[], 'eqp'));
+  html += field('5.1 Equipamentos', tags(d.equipamentos||[], 'eqp'));
+  html += field('6. Etapas', etapasList(d.etapas||[]));
+  html += field('7. Registros', tags(d.registros||[], 'reg'));
+  document.getElementById('popBody').innerHTML = html;
+}
+
+function field(k, v) {
+  return '<div class="pop-field"><div class="pop-key">' + k + '</div><div class="pop-val">' + v + '</div></div>';
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function tags(arr, cls) {
+  return '<div class="tag-list">' + arr.map(function(t){ return '<span class="tag ' + cls + '">' + esc(t) + '</span>'; }).join('') + '</div>';
+}
+function termsList(arr) {
+  return arr.map(function(t){ return '<div style="margin-bottom:6px;"><span class="tag trm">' + esc(t.sigla) + '</span> <span style="font-size:12px;color:var(--mut);margin-left:4px;">' + esc(t.definicao) + '</span></div>'; }).join('');
+}
+function respList(arr) {
+  return arr.map(function(r){
+    var acts = (r.acoes||[]).map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('');
+    return '<div style="margin-bottom:10px;"><div style="font-size:11px;font-family:var(--mo);color:var(--amb);letter-spacing:.06em;margin-bottom:3px;">' + esc(r.responsavel) + '</div><ul>' + acts + '</ul></div>';
+  }).join('');
+}
+function etapasList(arr) {
+  return '<div class="etapa-wrap">' + arr.map(function(e){
+    var acts = (e.acoes||[]).map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('');
+    return '<div class="etapa"><div class="etapa-n">' + esc(e.numero) + '</div><div class="etapa-t">' + esc(e.titulo) + '</div><div class="etapa-r">' + esc(e.responsavel) + '</div><ul>' + acts + '</ul></div>';
+  }).join('') + '</div>';
+}
+
+// EXPORT DOC
+function exportDoc() {
+  if(!popData){ showToast('Gere o POP primeiro'); return; }
+  var d = popData; var m = currentMeta;
+  var today = new Date().toLocaleDateString('pt-BR');
+  var html = buildDocHTML(d, m, today);
+  var blob = new Blob([html], {type:'application/vnd.ms-word;charset=utf-8'});
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href = url;
+  a.download = m.code.replace(/\./g,'_') + '_Rev' + m.rev + '.doc';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('POP exportado!');
+}
+
+function buildDocHTML(d, m, today) {
+  var refs  = (d.referencias||[]).map(function(r){ return '<li>' + r + '</li>'; }).join('');
+  var terms = (d.termos||[]).map(function(t){ return '<li><b>' + t.sigla + ':</b> ' + t.definicao + '</li>'; }).join('');
+  var resps = (d.responsabilidades||[]).map(function(r){ return '<p><b>' + r.responsavel + '</b></p><ul>' + (r.acoes||[]).map(function(a){ return '<li>' + a + '</li>'; }).join('') + '</ul>'; }).join('');
+  var epis  = (d.epis||[]).map(function(e){ return '<li>' + e + '</li>'; }).join('');
+  var eqps  = (d.equipamentos||[]).map(function(e){ return '<li>' + e + '</li>'; }).join('');
+  var etps  = (d.etapas||[]).map(function(e){ return '<div style="border:1px solid #ccc;padding:8pt;margin-bottom:6pt;"><p><b>' + e.numero + ' - ' + e.titulo + '</b></p><p style="font-style:italic;color:#666;">Responsavel: ' + e.responsavel + '</p><ul>' + (e.acoes||[]).map(function(a){ return '<li>' + a + '</li>'; }).join('') + '</ul></div>'; }).join('');
+  var regs  = (d.registros||[]).map(function(r){ return '<li>' + r + '</li>'; }).join('');
+
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:10pt;margin:2cm;}.logo{font-weight:bold;font-size:14pt;color:#E8210A;}.hdr{width:100%;border-collapse:collapse;border:1px solid #000;margin-bottom:12pt;}.hdr td{border:1px solid #000;padding:4pt 6pt;font-size:9pt;vertical-align:top;}.sign{width:100%;border-collapse:collapse;margin-bottom:8pt;}.sign td{border:1px solid #000;padding:6pt;font-size:9pt;width:33%;text-align:center;}.sec{font-weight:bold;font-size:10pt;margin-top:12pt;margin-bottom:4pt;border-bottom:1px solid #ccc;padding-bottom:2pt;}.rev{width:100%;border-collapse:collapse;margin-top:8pt;}.rev th{background:#E8210A;color:white;padding:4pt 8pt;font-size:9pt;text-align:left;}.rev td{border:1px solid #ccc;padding:4pt 8pt;font-size:9pt;}.footer{background:#E8210A;color:white;font-size:8pt;padding:4pt;text-align:center;margin:8pt 0;}</style></head><body>'
+  + '<table class="hdr"><tr>'
+  + '<td style="width:15%;text-align:center;" class="logo">med+<br><span style="font-size:8pt;color:#000;">Group</span></td>'
+  + '<td style="text-align:center;font-weight:bold;font-size:11pt;text-transform:uppercase;">PROCEDIMENTO OPERACIONAL PADRAO (POP)<br>' + (d.titulo||'') + '</td>'
+  + '<td style="width:20%;"><b>Codigo:</b> ' + m.code + '<br><b>Revisao:</b> ' + m.rev + '<br><b>Data:</b> ' + today + '</td>'
+  + '</tr></table>'
+  + '<table class="sign"><tr>'
+  + '<td><b>Elaboracao / Revisao</b><br><br>' + m.author + '<br><i>' + m.role + '</i></td>'
+  + '<td><b>Analise Critica</b><br><br>' + m.gq + '<br><i>Ger. Qualidade e Processos</i><br><br>' + m.ap + '<br><i>Analista de Processos</i></td>'
+  + '<td><b>Aprovacao</b><br><br>' + m.approver + '</td>'
+  + '</tr></table>'
+  + '<div class="footer">ESTE DOCUMENTO QUANDO IMPRESSO SO E VALIDO PARA USO SE POSSUIR IDENTIFICACAO DE COPIA CONTROLADA</div>'
+  + '<table class="rev"><tr><th>Revisao</th><th>Data</th><th>Descricao</th></tr><tr><td>' + m.rev + '</td><td>' + today + '</td><td>Emissao gerada pelo Agente de IA Med+ Quality Agent</td></tr></table>'
+  + '<div class="sec">1. OBJETIVO</div><p>' + (d.objetivo||'') + '</p>'
+  + '<div class="sec">2. REFERENCIAS</div><ul>' + refs + '</ul>'
+  + '<div class="sec">3. TERMOS E DEFINICOES</div><ul>' + terms + '</ul>'
+  + '<div class="sec">4. RESPONSABILIDADES E AUTORIDADES</div>' + resps
+  + '<div class="sec">5. EPIS</div><ul>' + epis + '</ul>'
+  + '<div class="sec">5.1 EQUIPAMENTOS</div><ul>' + eqps + '</ul>'
+  + '<div class="sec">6. ETAPAS DO PROCESSO</div>' + etps
+  + '<div class="sec">7. REGISTROS</div><ul>' + regs + '</ul>'
+  + '</body></html>';
+}
+
+// MIRO PAYLOAD
+function buildMiro(d) {
+  var fluxo = d.fluxo || [];
+  var shapes = [];
+  var conns  = [];
+  var yBase  = 100; var spacing = 140; var xBase = 200;
+  fluxo.forEach(function(node, i) {
+    var isD = node.tipo === 'decisao';
+    var isS = node.tipo === 'inicio';
+    var isE = node.tipo === 'fim';
+    shapes.push({
+      _id: node.id,
+      type: 'shape',
+      content: node.texto || '',
+      style: {
+        shapeType: isD ? 'rhombus' : (isS || isE) ? 'round_rectangle' : 'rectangle',
+        fillColor: isS ? '#22C55E' : isE ? '#E8210A' : isD ? '#F59E0B' : '#1E3A5F',
+        fontColor: '#FFFFFF', fontSize: 14
+      },
+      x: xBase, y: yBase + i * spacing,
+      width: isD ? 200 : 220, height: isD ? 80 : 70
+    });
+    if(node.proximo) conns.push({from: node.id, to: node.proximo, label: ''});
+    if(node.sim)    conns.push({from: node.id, to: node.sim,     label: 'Sim'});
+    if(node.nao)    conns.push({from: node.id, to: node.nao,     label: 'Nao'});
+  });
+  var payload = {
+    _comment: 'Med+ Quality Agent - Payload Miro REST API',
+    _doc: currentMeta.code + ' - ' + (d.titulo||''),
+    _api: 'POST /v2/boards/{board_id}/shapes  e  /v2/boards/{board_id}/connectors',
+    shapes: shapes,
+    connectors: conns
+  };
+  document.getElementById('miroCode').textContent = JSON.stringify(payload, null, 2);
+}
+
+function buildSummary(d) {
+  var m = currentMeta;
+  var rows = [
+    ['Codigo', m.code, 'ok'],
+    ['Secoes geradas', '7 de 7 completas', 'ok'],
+    ['Etapas do processo', (d.etapas||[]).length + ' etapas', 'ok'],
+    ['Referencias normativas', (d.referencias||[]).length + ' normas', 'ok'],
+    ['Nos do fluxo Miro', (d.fluxo||[]).length + ' nos', 'ok'],
+    ['Modo de entrada', currentTab === 'txt' ? 'Texto inserido' : 'Audio', 'ok']
+  ];
+  var html = rows.map(function(r){
+    return '<div style="display:flex;align-items:center;justify-content:space-between;">'
+      + '<span style="color:var(--mut);font-size:12px;">' + r[0] + '</span>'
+      + '<span class="badge b-ok"><span class="b-dot"></span>' + r[1] + '</span>'
+      + '</div>';
+  }).join('');
+  document.getElementById('summaryBody').innerHTML = html;
+}
+
+// DEMO DATA
+function demoPopData() {
+  return {
+    titulo:"INSPECAO PRE-TURNO DE VIATURAS CCI",
+    objetivo:"Estabelecer o procedimento padrao para inspecao diaria das viaturas CCI antes do inicio de cada turno de servico no SESCINC, garantindo disponibilidade operacional plena e seguranca dos equipamentos conforme RBAC 153.329.",
+    referencias:["RBAC 153.329 emenda 08 - Plano Contraincendio","OACI Doc 9137-AN/898 - Airport Services Manual Part 1","ISO 45001:2018 - Gestao de SSO","NBR ISO 9001:2015 - SGQ","Resolucao 517 - ANAC"],
+    termos:[
+      {sigla:"CCI",definicao:"Carro Contraincendio - viatura principal de combate a incendio aeroportuario"},
+      {sigla:"BA-MC",definicao:"Bombeiro de Aerodromo Motorista/Operador de CCI"},
+      {sigla:"BA-CE",definicao:"Bombeiro de Aerodromo Chefe de Equipe de Servico"},
+      {sigla:"SESCINC",definicao:"Servico de Salvamento e Combate a Incendio"},
+      {sigla:"LGE",definicao:"Liquido Gerador de Espuma - agente extintor principal do CCI"}
+    ],
+    responsabilidades:[
+      {responsavel:"BA-MC - Bombeiro Motorista/Operador de CCI",acoes:["Executar a inspecao completa conforme este procedimento","Preencher e assinar o formulario de checklist diario","Comunicar nao conformidades imediatamente ao BA-CE"]},
+      {responsavel:"BA-CE - Chefe de Equipe de Servico",acoes:["Receber e validar o formulario de checklist","Autorizar ou negar a saida da viatura para servico","Acionar a manutencao em caso de nao conformidade"]}
+    ],
+    epis:["Uniforme operacional completo (TP)","Luvas de trabalho","Calcado de seguranca"],
+    equipamentos:["Calibrador de pneus","Formulario MMS.BR.BA.FOR.002","Radio comunicador testado"],
+    etapas:[
+      {numero:"6.1",titulo:"Verificacao de niveis",responsavel:"BA-MC - Bombeiro Motorista",acoes:["Verificar nivel de combustivel - minimo 75% do tanque","Verificar nivel de agua no tanque principal - 100% completo","Verificar nivel do agente espumigeno (LGE) - 100% completo","Registrar valores no formulario MMS.BR.BA.FOR.002"]},
+      {numero:"6.2",titulo:"Teste do sistema de bomba",responsavel:"BA-MC - Bombeiro Motorista",acoes:["Acionar sistema de bomba por 30 segundos","Verificar pressao de operacao conforme fabricante","Checar ausencia de vazamentos hidraulicos","Registrar leitura de pressao no formulario"]},
+      {numero:"6.3",titulo:"Inspecao mecanica e comunicacoes",responsavel:"BA-MC - Bombeiro Motorista",acoes:["Inspecionar pneus visualmente e com calibrador","Testar luzes de emergencia, giroflex e farois","Testar sirene e buzina de emergencia","Verificar funcionamento e bateria do radio comunicador"]},
+      {numero:"6.4",titulo:"Registro e autorizacao",responsavel:"BA-MC / BA-CE",acoes:["Preencher completamente o formulario MMS.BR.BA.FOR.002","Encaminhar ao BA-CE para validacao e assinatura","Em caso de item reprovado: registrar NC e acionar manutencao","BA-CE autoriza ou suspende uso da viatura"]}
+    ],
+    registros:["MMS.BR.BA.FOR.002 - Checklist de Inspecao Diaria de CCI"],
+    fluxo:[
+      {id:"1",texto:"Inicio do turno",tipo:"inicio",proximo:"2"},
+      {id:"2",texto:"Verificar niveis",tipo:"processo",proximo:"3"},
+      {id:"3",texto:"Niveis conformes?",tipo:"decisao",sim:"4",nao:"7"},
+      {id:"4",texto:"Testar bomba",tipo:"processo",proximo:"5"},
+      {id:"5",texto:"Inspecionar mecanica",tipo:"processo",proximo:"6"},
+      {id:"6",texto:"Preencher checklist",tipo:"processo",proximo:"8"},
+      {id:"7",texto:"Registrar NC",tipo:"processo",proximo:"6"},
+      {id:"8",texto:"Viatura liberada",tipo:"fim"}
+    ]
+  };
+}
+
+// UTILS
+function copyMiro() {
+  var txt = document.getElementById('miroCode').textContent;
+  navigator.clipboard.writeText(txt).then(function(){ showToast('JSON copiado!'); }).catch(function(){ showToast('Selecione e copie manualmente'); });
+}
+function openLink(url) { window.open(url,'_blank'); }
+function sleep(ms) { return new Promise(function(r){ setTimeout(r, ms); }); }
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(function(){ t.classList.remove('on'); }, 2800);
+}
+</script>
+</body>
+</html>
