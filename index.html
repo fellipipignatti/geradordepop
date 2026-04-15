@@ -397,17 +397,24 @@ var WORKER_URL = '';  // <- cole sua URL aqui apos deploy
  
 // Funcao helper para chamar APIs via proxy ou diretamente
 async function callClaude(payload) {
-  var url = WORKER_URL ? WORKER_URL + '/claude' : 'https://api.anthropic.com/v1/messages';
-  var headers = { 'Content-Type': 'application/json' };
-  if (!WORKER_URL) headers['anthropic-version'] = '2023-06-01';
-  if (!WORKER_URL) {
-    // Sem worker: avisa o usuario e usa demo
-    console.warn('WORKER_URL nao configurado — usando dados de demonstracao');
-    throw new Error('WORKER_URL nao configurado. Siga as instrucoes do README para configurar o proxy.');
+  // Com Worker: usa proxy (resolve CORS)
+  if (WORKER_URL) {
+    var r = await fetch(WORKER_URL + '/claude', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!r.ok) { var e = await r.json(); throw new Error(e.error && e.error.message ? e.error.message : 'Worker ' + r.status); }
+    return await r.json();
   }
-  var r = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(payload) });
-  if (!r.ok) { var e = await r.json(); throw new Error(e.error && e.error.message ? e.error.message : 'API ' + r.status); }
-  return await r.json();
+  // Sem Worker: tenta direto (funciona em localhost, falha por CORS no GitHub Pages)
+  var r2 = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify(payload)
+  });
+  if (!r2.ok) { var e2 = await r2.json(); throw new Error(e2.error && e2.error.message ? e2.error.message : 'API ' + r2.status); }
+  return await r2.json();
 }
  
 async function callWhisper(formData, whisperKey) {
@@ -785,11 +792,10 @@ async function buildPOP(transcript) {
     raw = raw.replace(/^```json\s*/,'').replace(/\s*```$/,'').trim();
     return JSON.parse(raw);
   } catch(e) {
-    console.warn('Claude POP:', e.message);
-    if(e.message && e.message.indexOf('WORKER_URL') >= 0) {
-      showToast('Configure o WORKER_URL no index.html para gerar POPs reais');
-    }
-    return demoPopData();
+    console.warn('Claude POP erro:', e.message);
+    // API falhou (CORS sem Worker) — gera POP estruturado a partir do texto do usuario
+    showToast('API indisponivel — gerando POP a partir do texto inserido...');
+    return parsePOPFromText(transcript);
   }
 }
  
@@ -948,6 +954,87 @@ function buildSummary(d) {
 }
  
 // DEMO DATA
+// Gera POP estruturado diretamente do texto do usuario (sem API)
+function parsePOPFromText(texto) {
+  var m = currentMeta;
+  var linhas = texto.split(/[.\n]+/).map(function(l){ return l.trim(); }).filter(function(l){ return l.length > 8; });
+ 
+  // Tenta detectar responsaveis mencionados no texto
+  var responsaveis = [];
+  var siglasConhecidas = ['BA-CE','BA-MC','BA-LR','BA-RE','BA-2','OC','GS','Embaixador','Chefe de Equipe','Motorista','Resgatista','Operador'];
+  siglasConhecidas.forEach(function(s){
+    if(texto.indexOf(s) >= 0) responsaveis.push(s);
+  });
+  if(responsaveis.length === 0) responsaveis = [m.role || 'Responsavel'];
+ 
+  // Detecta equipamentos mencionados
+  var equipKeywords = ['viatura','CCI','radio','pneu','bomba','espuma','agua','combustivel','EPI','capacete','luva','bota','mangueira','extintor','calibrador','formulario','checklist'];
+  var equipEncontrados = equipKeywords.filter(function(k){ return texto.toLowerCase().indexOf(k.toLowerCase()) >= 0; });
+ 
+  // Detecta referencias normativas mencionadas
+  var refs = [];
+  if(texto.indexOf('RBAC') >= 0) refs.push('RBAC — Regulamento Brasileiro da Aviacao Civil');
+  if(texto.indexOf('ISO 9001') >= 0 || texto.indexOf('qualidade') >= 0) refs.push('NBR ISO 9001:2015 — Sistema de Gestao da Qualidade');
+  if(texto.indexOf('ISO 45001') >= 0 || texto.indexOf('seguranca') >= 0 || texto.indexOf('EPI') >= 0) refs.push('ISO 45001:2018 — Gestao de Seguranca e Saude Ocupacional');
+  if(texto.indexOf('ANAC') >= 0) refs.push('Resolucao 517 — ANAC');
+  if(texto.indexOf('NR') >= 0) refs.push('Normas Regulamentadoras aplicaveis (MTE)');
+  if(refs.length === 0) refs = ['NBR ISO 9001:2015 — Sistema de Gestao da Qualidade','ISO 45001:2018 — Gestao de SSO'];
+ 
+  // Divide o texto em etapas numeradas (cada frase vira uma acao)
+  var acoes = linhas.filter(function(l){ return l.length > 10; }).slice(0, 20);
+  
+  // Agrupa acoes em etapas de 4 em 4
+  var etapas = [];
+  var tamanhoGrupo = 4;
+  var nomes = ['Preparacao e verificacao inicial','Execucao do procedimento','Controle e registro','Finalizacao e validacao'];
+  for(var i = 0; i < acoes.length; i += tamanhoGrupo) {
+    var grupo = acoes.slice(i, i + tamanhoGrupo);
+    var idx = Math.floor(i / tamanhoGrupo);
+    etapas.push({
+      numero: '6.' + (idx + 1),
+      titulo: nomes[idx] || ('Etapa ' + (idx + 1)),
+      responsavel: (responsaveis[idx % responsaveis.length] || responsaveis[0]) + ' — ' + (m.role || 'Colaborador'),
+      acoes: grupo.map(function(a){ return a.charAt(0).toUpperCase() + a.slice(1); })
+    });
+  }
+ 
+  if(etapas.length === 0) {
+    etapas = [{numero:'6.1', titulo:'Execucao', responsavel: m.role || 'Colaborador', acoes: [texto.slice(0,200)]}];
+  }
+ 
+  // Extrai titulo do texto (primeiras palavras significativas)
+  var primeiraFrase = linhas[0] || texto.slice(0, 60);
+  var titulo = primeiraFrase.toUpperCase().slice(0, 60).replace(/[^A-Z0-9 -]/g,'').trim();
+  if(!titulo || titulo.length < 5) titulo = 'PROCEDIMENTO OPERACIONAL — ' + (m.area || 'MED+');
+ 
+  // Gera fluxo a partir das etapas
+  var fluxo = [{id:'1', texto:'Inicio', tipo:'inicio', proximo:'2'}];
+  etapas.forEach(function(e, i){
+    fluxo.push({id: String(i+2), texto: e.titulo, tipo:'processo', proximo: String(i+3)});
+  });
+  fluxo.push({id: String(etapas.length+2), texto:'Conclusao e registro', tipo:'fim'});
+ 
+  return {
+    titulo: titulo,
+    objetivo: 'Estabelecer criterios, procedimentos e responsabilidades para: ' + primeiraFrase + '. Garantindo conformidade com os padroes Med+ Group e normas aplicaveis.',
+    referencias: refs,
+    termos: [
+      {sigla: m.area || 'POP', definicao: 'Procedimento Operacional Padrao — documento que descreve passo a passo como executar uma atividade'},
+      {sigla: 'EPI', definicao: 'Equipamento de Protecao Individual'},
+      {sigla: 'NC', definicao: 'Nao Conformidade — desvio identificado em relacao ao padrao estabelecido'}
+    ],
+    responsabilidades: [{
+      responsavel: (responsaveis[0] || m.role || 'Colaborador') + ' — ' + (m.role || 'Responsavel'),
+      acoes: ['Executar o procedimento conforme descrito neste documento','Registrar ocorrencias e nao conformidades','Comunicar desvios ao superior imediato']
+    }],
+    epis: equipEncontrados.length > 0 ? equipEncontrados.slice(0,4) : ['Conforme avaliacao de risco da atividade'],
+    equipamentos: equipEncontrados.length > 2 ? equipEncontrados.slice(2) : ['Materiais conforme necessidade operacional'],
+    etapas: etapas,
+    registros: [m.code.replace('POP','FOR').replace(/\.\d+$/,'.001') + ' — Registro de execucao do procedimento'],
+    fluxo: fluxo
+  };
+}
+ 
 function demoPopData() {
   return {
     titulo:"INSPECAO PRE-TURNO DE VIATURAS CCI",
