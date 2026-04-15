@@ -16,29 +16,29 @@
 }
 body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100vh;}
 .app{max-width:860px;margin:0 auto;padding:32px 20px 80px;}
-
+ 
 .hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
 .hdr-l{display:flex;align-items:center;gap:12px;}
 .logo{background:var(--red);color:#fff;font-family:var(--mo);font-size:11px;font-weight:500;padding:6px 10px;border-radius:4px;letter-spacing:.05em;}
 .hdr-title{font-size:15px;font-weight:600;}
 .hdr-sub{font-size:11px;color:var(--mut);font-family:var(--mo);letter-spacing:.1em;}
 .ver{font-size:10px;font-family:var(--mo);color:var(--dim);background:var(--s2);border:1px solid var(--br);padding:4px 10px;border-radius:4px;}
-
+ 
 .steps{display:flex;margin-bottom:28px;border-bottom:1px solid var(--br);}
 .step{flex:1;padding:12px 0;text-align:center;font-size:10px;font-family:var(--mo);letter-spacing:.08em;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .3s;}
 .step.active{color:var(--txt);border-color:var(--red);}
 .step.done{color:var(--grn);border-color:var(--grn);}
 .sn{display:block;font-size:16px;font-weight:600;margin-bottom:3px;}
-
+ 
 .panel{background:var(--s1);border:1px solid var(--br);border-radius:8px;padding:24px;margin-bottom:14px;}
 .plabel{font-size:9px;font-family:var(--mo);letter-spacing:.15em;color:var(--mut);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
 .plabel::after{content:'';flex:1;height:1px;background:var(--br);}
-
+ 
 .tabs{display:flex;gap:6px;margin-bottom:16px;}
 .tab{background:transparent;border:1px solid var(--br);color:var(--mut);font-family:var(--mo);font-size:11px;padding:8px 16px;border-radius:4px;cursor:pointer;transition:all .2s;letter-spacing:.05em;}
 .tab.on{border-color:var(--red);color:var(--txt);background:var(--red-g);}
 .tab:hover:not(.on){border-color:var(--mut);}
-
+ 
 .rec-area{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px 0;}
 .rec-btn{width:76px;height:76px;border-radius:50%;border:2px solid var(--red);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s;position:relative;}
 .rec-btn:hover{background:rgba(232,33,10,.1);transform:scale(1.05);}
@@ -56,7 +56,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
 .waveform{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:44px;opacity:0;transition:opacity .3s;}
 .waveform.on{opacity:1;}
 .wb{width:3px;background:var(--red);border-radius:2px;height:4px;transition:height .08s;}
-
+ 
 .dz{border:1px dashed var(--br);border-radius:6px;padding:32px 24px;text-align:center;cursor:pointer;transition:all .2s;position:relative;}
 .dz:hover,.dz.drag{border-color:var(--red);background:var(--red-g);}
 .dz input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
@@ -67,18 +67,18 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
 .ftag{display:inline-flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--br);border-radius:4px;padding:8px 14px;font-family:var(--mo);font-size:11px;margin-top:12px;}
 .ftag button{background:none;border:none;cursor:pointer;color:var(--mut);font-size:14px;padding:0;transition:color .2s;}
 .ftag button:hover{color:var(--red);}
-
+ 
 .aprev{background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:12px 16px;margin-top:12px;display:none;}
 .aprev.on{display:block;}
 .aprev audio{width:100%;height:32px;}
-
+ 
 .tip-box{background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:12px 16px;font-size:12px;color:var(--mut);line-height:1.6;margin-top:12px;}
 .tip-box strong{color:var(--txt);font-size:11px;font-family:var(--mo);letter-spacing:.06em;}
-
+ 
 .txt-area{width:100%;min-height:180px;background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:14px;color:var(--txt);font-family:var(--fn);font-size:13px;line-height:1.65;resize:vertical;outline:none;transition:border-color .2s;}
 .txt-area:focus{border-color:var(--red);}
 .txt-counter{font-size:11px;font-family:var(--mo);color:var(--mut);text-align:right;margin-top:6px;display:none;}
-
+ 
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
 .ig{display:flex;flex-direction:column;gap:5px;}
@@ -88,7 +88,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
 .ig input[type=password]{letter-spacing:.1em;}
 .ig select option{background:var(--s2);}
 .ig textarea{resize:vertical;min-height:70px;line-height:1.5;}
-
+ 
 .btn-p{width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:6px;font-family:var(--fn);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
 .btn-p:hover:not(:disabled){background:var(--red-d);}
 .btn-p:disabled{opacity:.3;cursor:not-allowed;}
@@ -101,17 +101,17 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
 .btn-g:hover{background:rgba(34,197,94,.08)!important;}
 .btn-b{border-color:var(--blu)!important;color:var(--blu)!important;}
 .btn-b:hover{background:rgba(59,130,246,.08)!important;}
-
+ 
 .prog-wrap{display:none;margin-bottom:16px;}
 .prog-wrap.on{display:block;}
 .prog-bar{height:2px;background:var(--br);border-radius:1px;overflow:hidden;margin-bottom:8px;}
 .prog-fill{height:100%;background:var(--red);border-radius:1px;width:0%;transition:width .4s ease;}
 .prog-lbl{font-family:var(--mo);font-size:11px;color:var(--mut);letter-spacing:.06em;text-align:center;}
-
+ 
 .out-title{font-size:9px;font-family:var(--mo);letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
 .out-title::after{content:'';flex:1;height:1px;background:var(--br);}
 .transcript-box{background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:16px;font-size:13px;line-height:1.75;color:var(--txt);white-space:pre-wrap;max-height:200px;overflow-y:auto;}
-
+ 
 .pop-doc{background:var(--s2);border:1px solid var(--br);border-radius:6px;overflow:hidden;}
 .pop-hdr{background:var(--red);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;}
 .pop-hdr span{font-size:11px;font-family:var(--mo);color:rgba(255,255,255,.9);letter-spacing:.06em;}
@@ -135,32 +135,32 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
 .tag.trm{border-color:rgba(245,158,11,.3);color:#FCD34D;}
 .tag.eqp{border-color:rgba(34,197,94,.3);color:#86EFAC;}
 .tag.reg{border-color:rgba(232,33,10,.3);color:#FCA5A5;}
-
+ 
 .miro-box{background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:16px;}
 .miro-code{font-family:var(--mo);font-size:11px;color:#A5F3FC;line-height:1.7;white-space:pre-wrap;max-height:240px;overflow-y:auto;}
-
+ 
 .badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mo);padding:3px 8px;border-radius:3px;letter-spacing:.06em;}
 .b-ok{background:rgba(34,197,94,.12);color:var(--grn);border:1px solid rgba(34,197,94,.25);}
 .b-warn{background:rgba(245,158,11,.1);color:var(--amb);border:1px solid rgba(245,158,11,.25);}
 .b-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
-
+ 
 .mode-info{font-size:11px;color:var(--mut);line-height:1.6;margin-top:8px;padding:10px 12px;background:var(--s2);border-radius:4px;border-left:2px solid var(--grn);}
 .mode-info .g{color:var(--grn);font-family:var(--mo);font-size:10px;letter-spacing:.06em;}
 .mode-info .a{color:var(--amb);font-family:var(--mo);font-size:10px;letter-spacing:.06em;}
-
+ 
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:10px 20px;font-family:var(--mo);font-size:12px;color:var(--txt);opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;z-index:999;}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
-
+ 
 ::-webkit-scrollbar{width:4px;height:4px;}
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px;}
-
+ 
 @media(max-width:600px){.g2,.g3{grid-template-columns:1fr;}.pop-field{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
 <div class="app">
-
+ 
 <!-- HEADER -->
 <div class="hdr">
   <div class="hdr-l">
@@ -172,7 +172,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
   </div>
   <div class="ver">v2.0</div>
 </div>
-
+ 
 <!-- STEPS -->
 <div class="steps">
   <div class="step active" id="s1"><span class="sn">01</span>ENTRADA</div>
@@ -180,18 +180,18 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
   <div class="step" id="s3"><span class="sn">03</span>GERAÇÃO</div>
   <div class="step" id="s4"><span class="sn">04</span>EXPORTAR</div>
 </div>
-
+ 
 <!-- ══ STEP 1: ENTRADA ══ -->
 <div id="pg1">
   <div class="panel">
     <div class="plabel">Escolha o modo de entrada</div>
-
+ 
     <div class="tabs">
       <button class="tab on" id="tRec" onclick="setTab('rec')">Gravar áudio</button>
       <button class="tab" id="tUp"  onclick="setTab('up')">Upload de arquivo</button>
       <button class="tab" id="tTxt" onclick="setTab('txt')">Inserir texto</button>
     </div>
-
+ 
     <!-- GRAVAR -->
     <div id="pRec">
       <div class="rec-area">
@@ -208,7 +208,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
         Fale naturalmente descrevendo o processo — responsáveis, etapas e equipamentos. O agente estrutura no padrão Med+.
       </div>
     </div>
-
+ 
     <!-- UPLOAD AUDIO -->
     <div id="pUp" style="display:none;">
       <div class="dz" id="dzAudio">
@@ -224,7 +224,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
         </div>
       </div>
     </div>
-
+ 
     <!-- INSERIR TEXTO -->
     <div id="pTxt" style="display:none;">
       <div style="margin-bottom:10px;">
@@ -243,16 +243,16 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
         </div>
       </div>
     </div>
-
+ 
     <!-- AUDIO PREVIEW (shared) -->
     <div class="aprev" id="aprev">
       <audio id="aplayer" controls style="width:100%;height:32px;"></audio>
     </div>
   </div>
-
+ 
   <button class="btn-p" id="btn1" disabled onclick="goTo(2)">Continuar &rarr;</button>
 </div>
-
+ 
 <!-- ══ STEP 2: METADADOS ══ -->
 <div id="pg2" style="display:none;">
   <div class="panel">
@@ -273,7 +273,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
       </div>
     </div>
   </div>
-
+ 
   <div class="panel">
     <div class="plabel">Elaboração e aprovação</div>
     <div class="g2">
@@ -286,7 +286,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
       <div class="ig"><label>Aprovação final</label><input id="mAppr" placeholder="Nome do aprovador"></div>
     </div>
   </div>
-
+ 
   <div class="panel">
     <div class="plabel">Contexto adicional</div>
     <div class="ig">
@@ -294,9 +294,13 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
       <textarea id="mObs" placeholder="Ex: Este POP aplica-se apenas a bases categoria 6+. Referenciar RBAC 153.329."></textarea>
     </div>
   </div>
-
+ 
   <div class="panel">
-    <div class="plabel">Transcrição de áudio</div>
+    <div class="plabel">Configuração do proxy e transcrição</div>
+    <div class="ig" style="margin-bottom:12px;">
+      <label>URL do Cloudflare Worker — obrigatório para gerar POPs reais</label>
+      <input id="workerUrl" placeholder="https://medmais-pop-agent.SEU-USUARIO.workers.dev" style="font-family:var(--mo);font-size:12px;">
+    </div>
     <div class="g2">
       <div class="ig">
         <label>Chave Whisper API — OpenAI (opcional)</label>
@@ -315,13 +319,13 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
       <span class="a">COM CHAVE WHISPER:</span> Maior precisao para audios longos e termos aeronauticos tecnicos.
     </div>
   </div>
-
+ 
   <div class="btn-row">
     <button class="btn-s" onclick="goTo(1)">&larr; Voltar</button>
     <button class="btn-p" style="flex:3;" onclick="runAgent()">Gerar POP com IA &rarr;</button>
   </div>
 </div>
-
+ 
 <!-- ══ STEP 3: GERAÇÃO ══ -->
 <div id="pg3" style="display:none;">
   <div class="panel">
@@ -353,7 +357,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
     <button class="btn-s" onclick="goTo(1)">Novo POP</button>
   </div>
 </div>
-
+ 
 <!-- ══ STEP 4: EXPORTAR ══ -->
 <div id="pg4" style="display:none;">
   <div class="panel">
@@ -379,11 +383,56 @@ body{background:var(--bg);color:var(--txt);font-family:var(--fn);min-height:100v
     <button class="btn-s" onclick="goTo(1)">+ Novo POP</button>
   </div>
 </div>
-
+ 
 </div><!-- /app -->
 <div class="toast" id="toast"></div>
-
+ 
 <script>
+// ============================================================
+// CONFIGURACAO DO PROXY (Cloudflare Worker)
+// Substitua pela URL do seu Worker apos o deploy
+// Ex: https://medmais-pop-agent.SEU-USUARIO.workers.dev
+// ============================================================
+var WORKER_URL = '';  // <- cole sua URL aqui apos deploy
+ 
+// Funcao helper para chamar APIs via proxy ou diretamente
+async function callClaude(payload) {
+  var url = WORKER_URL ? WORKER_URL + '/claude' : 'https://api.anthropic.com/v1/messages';
+  var headers = { 'Content-Type': 'application/json' };
+  if (!WORKER_URL) headers['anthropic-version'] = '2023-06-01';
+  if (!WORKER_URL) {
+    // Sem worker: avisa o usuario e usa demo
+    console.warn('WORKER_URL nao configurado — usando dados de demonstracao');
+    throw new Error('WORKER_URL nao configurado. Siga as instrucoes do README para configurar o proxy.');
+  }
+  var r = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(payload) });
+  if (!r.ok) { var e = await r.json(); throw new Error(e.error && e.error.message ? e.error.message : 'API ' + r.status); }
+  return await r.json();
+}
+ 
+async function callWhisper(formData, whisperKey) {
+  if (WORKER_URL) {
+    var r = await fetch(WORKER_URL + '/whisper', {
+      method: 'POST',
+      headers: { 'X-Service': 'whisper' },
+      body: formData
+    });
+    if (!r.ok) { var e = await r.json(); throw new Error(e.error || 'Whisper proxy ' + r.status); }
+    return await r.json();
+  } else if (whisperKey) {
+    var r2 = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + whisperKey },
+      body: formData
+    });
+    if (!r2.ok) { var e2 = await r2.json(); throw new Error(e2.error && e2.error.message ? e2.error.message : 'Whisper ' + r2.status); }
+    return await r2.json();
+  } else {
+    throw new Error('Configure WORKER_URL ou insira a chave Whisper');
+  }
+}
+// ============================================================
+ 
 // STATE
 var audioBlob = null;
 var audioURL  = null;
@@ -398,7 +447,7 @@ var recSecs = 0;
 var recTimer = null;
 var waveTimer = null;
 var isRec = false;
-
+ 
 // WAVEFORM BARS
 (function(){
   var wf = document.getElementById('waveform');
@@ -409,7 +458,7 @@ var isRec = false;
     wf.appendChild(b);
   }
 })();
-
+ 
 // TAB SWITCHING
 function setTab(t) {
   currentTab = t;
@@ -425,7 +474,7 @@ function setTab(t) {
   }
   checkBtn1();
 }
-
+ 
 function checkBtn1() {
   var ok = false;
   if(currentTab === 'txt') {
@@ -435,7 +484,7 @@ function checkBtn1() {
   }
   document.getElementById('btn1').disabled = !ok;
 }
-
+ 
 // RECORDING
 function toggleRec() {
   if(isRec) { stopRec(); return; }
@@ -462,7 +511,7 @@ function toggleRec() {
     waveTimer = setInterval(animWave, 90);
   }).catch(function(){ showToast('Microfone nao disponivel — verifique as permissoes'); });
 }
-
+ 
 function stopRec() {
   if(mediaRec && mediaRec.state !== 'inactive') mediaRec.stop();
   isRec = false;
@@ -475,20 +524,20 @@ function stopRec() {
   document.getElementById('rtimer').classList.remove('on');
   for(var i=0;i<32;i++) document.getElementById('wb'+i).style.height = '4px';
 }
-
+ 
 function tickTimer() {
   var m = String(Math.floor(recSecs/60)).padStart(2,'0');
   var s = String(recSecs%60).padStart(2,'0');
   document.getElementById('rtimer').textContent = m+':'+s;
   recSecs++;
 }
-
+ 
 function animWave() {
   for(var i=0;i<32;i++) {
     document.getElementById('wb'+i).style.height = (Math.random()*34+4)+'px';
   }
 }
-
+ 
 // AUDIO FILE UPLOAD
 function onAudioFile(f) {
   if(!f) return;
@@ -498,7 +547,7 @@ function onAudioFile(f) {
   document.getElementById('audioTag').style.display = 'block';
   setAudioPreview(audioURL);
 }
-
+ 
 function clearAudio() {
   audioBlob = null; audioURL = null;
   document.getElementById('audioName').textContent = '';
@@ -507,13 +556,13 @@ function clearAudio() {
   document.getElementById('aprev').classList.remove('on');
   checkBtn1();
 }
-
+ 
 function setAudioPreview(url) {
   document.getElementById('aplayer').src = url;
   document.getElementById('aprev').classList.add('on');
   checkBtn1();
 }
-
+ 
 // TEXT INPUT
 function onTextChange() {
   var val = document.getElementById('txtArea').value;
@@ -530,7 +579,7 @@ function onTextChange() {
   }
   checkBtn1();
 }
-
+ 
 function onTextFile(f) {
   if(!f) return;
   var reader = new FileReader();
@@ -543,7 +592,7 @@ function onTextFile(f) {
   reader.onerror = function(){ showToast('Erro ao ler o arquivo'); };
   reader.readAsText(f, 'UTF-8');
 }
-
+ 
 // DRAG & DROP — audio
 (function(){
   var dz = document.getElementById('dzAudio');
@@ -556,7 +605,7 @@ function onTextFile(f) {
     else showToast('Formato nao suportado — use MP3, WAV, M4A ou OGG');
   });
 })();
-
+ 
 // DRAG & DROP — text
 (function(){
   var dz = document.getElementById('dzTxt');
@@ -569,7 +618,7 @@ function onTextFile(f) {
     else showToast('Use arquivos .txt ou .md');
   });
 })();
-
+ 
 // NAVIGATION
 function goTo(n) {
   for(var i=1;i<=4;i++){
@@ -581,9 +630,13 @@ function goTo(n) {
   }
   window.scrollTo({top:0,behavior:'smooth'});
 }
-
+ 
 // MAIN AGENT
 async function runAgent() {
+  // Atualiza WORKER_URL do campo da interface
+  var wUrl = (document.getElementById('workerUrl') && document.getElementById('workerUrl').value || '').trim();
+  if(wUrl) WORKER_URL = wUrl;
+ 
   currentMeta = {
     code:     document.getElementById('mCode').value    || 'MMS.BR.BA.POP.002',
     rev:      document.getElementById('mRev').value     || '00',
@@ -595,40 +648,40 @@ async function runAgent() {
     approver: document.getElementById('mAppr').value    || 'Gerente de Operacoes',
     obs:      document.getElementById('mObs').value     || ''
   };
-
+ 
   goTo(3);
   document.getElementById('progWrap').classList.add('on');
   document.getElementById('outContent').style.display  = 'none';
   document.getElementById('errContent').style.display  = 'none';
   document.getElementById('s3actions').style.display   = 'none';
   setProgress(0,'Preparando...');
-
+ 
   try {
     // TRANSCRICAO
     setProgress(15,'Obtendo texto de entrada...');
     transcriptText = await getTranscript();
-
+ 
     setProgress(45,'Transcricao concluida — gerando POP...');
     await sleep(300);
-
+ 
     // GERACAO POP
     setProgress(55,'Gerando POP no padrao Med+ Group...');
     popData = await buildPOP(transcriptText);
-
+ 
     setProgress(90,'Estruturando documento...');
     await sleep(300);
-
+ 
     setProgress(100,'POP gerado!');
     await sleep(400);
-
+ 
     document.getElementById('progWrap').classList.remove('on');
     renderPOP(transcriptText, popData);
     document.getElementById('outContent').style.display = 'block';
     document.getElementById('s3actions').style.display  = 'flex';
-
+ 
     buildMiro(popData);
     buildSummary(popData);
-
+ 
   } catch(err) {
     document.getElementById('progWrap').classList.remove('on');
     var errEl = document.getElementById('errContent');
@@ -637,12 +690,12 @@ async function runAgent() {
     document.getElementById('s3actions').style.display = 'flex';
   }
 }
-
+ 
 function setProgress(pct, lbl) {
   document.getElementById('progFill').style.width = pct + '%';
   document.getElementById('progLbl').textContent  = lbl;
 }
-
+ 
 // GET TRANSCRIPT (all 3 modes)
 async function getTranscript() {
   // TEXT MODE
@@ -650,13 +703,13 @@ async function getTranscript() {
     if(!textInput || textInput.length < 10) throw new Error('Texto muito curto — descreva o processo com mais detalhes');
     return textInput;
   }
-
+ 
   // AUDIO MODES
   if(!audioBlob) throw new Error('Nenhum audio encontrado. Grave, faca upload ou use o modo texto.');
-
+ 
   var whisperKey = (document.getElementById('whisperKey').value || '').trim();
   var mode       = document.getElementById('transcMode').value;
-
+ 
   // WHISPER
   if(mode === 'whisper' || (mode === 'claude' && whisperKey && whisperKey.startsWith('sk-'))) {
     if(!whisperKey) throw new Error('Modo Whisper selecionado mas nenhuma chave foi informada.');
@@ -669,33 +722,24 @@ async function getTranscript() {
       form.append('model', 'whisper-1');
       form.append('language', 'pt');
       form.append('prompt', 'Med+ Group SESCINC bombeiro aeródromo BA-CE BA-MC CCI RBAC ANAC ISO procedimento operacional padrao POP');
-      var r = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-        method:'POST',
-        headers:{'Authorization':'Bearer ' + whisperKey},
-        body: form
-      });
-      if(!r.ok) { var e = await r.json(); throw new Error(e.error && e.error.message ? e.error.message : 'Whisper HTTP ' + r.status); }
-      var d = await r.json();
+      var d = await callWhisper(form, whisperKey);
       if(d.text && d.text.trim().length > 5) return d.text.trim();
       throw new Error('Whisper retornou texto vazio');
     } catch(whisperErr) {
       showToast('Whisper falhou: ' + whisperErr.message + ' — tentando via Claude...');
     }
   }
-
+ 
   // CLAUDE AUDIO TRANSCRIPTION
   setProgress(30,'Convertendo audio para transcricao via Claude...');
   if(audioBlob.size > 14 * 1024 * 1024) throw new Error('Audio muito grande (max ~14 MB). Use a chave Whisper para audios longos.');
-
+ 
   var b64 = await blobToBase64(audioBlob);
   var mtype = audioBlob.type || 'audio/webm';
   if(!mtype.startsWith('audio/')) mtype = 'audio/webm';
-
+ 
   setProgress(35,'Transcrevendo com Claude...');
-  var r = await fetch('https://api.anthropic.com/v1/messages', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({
+  var d2 = await callClaude({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 1000,
       messages:[{
@@ -705,15 +749,12 @@ async function getTranscript() {
           {type:'document', source:{type:'base64', media_type: mtype, data: b64}}
         ]
       }]
-    })
-  });
-  if(!r.ok) { var e2 = await r.json(); throw new Error('Claude audio: ' + (e2.error && e2.error.message ? e2.error.message : r.status)); }
-  var d2 = await r.json();
+    });
   var txt = d2.content ? d2.content.filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('').trim() : '';
   if(!txt || txt.length < 5) throw new Error('Claude nao conseguiu transcrever o audio. Tente o modo texto.');
   return txt;
 }
-
+ 
 // BASE64
 function blobToBase64(blob) {
   return new Promise(function(resolve, reject) {
@@ -727,34 +768,31 @@ function blobToBase64(blob) {
     reader.readAsDataURL(blob);
   });
 }
-
+ 
 // CLAUDE POP GENERATION
 async function buildPOP(transcript) {
   var m = currentMeta;
   var sys = 'Voce e o Agente de Qualidade da Med+ Group. Transforma descricoes em POPs.\n\nPADRAO MED+:\nCodigo: ' + m.code + '\nArea: ' + m.area + '\nElaborado por: ' + m.author + ' - ' + m.role + '\nAnalise Critica: ' + m.gq + ' - Ger. Qualidade | ' + m.ap + ' - Analista de Processos\nAprovacao: ' + m.approver + '\n' + (m.obs ? 'Observacoes: ' + m.obs : '') + '\n\nREGRAS:\n- Linguagem tecnica, imperativa\n- Cada etapa com responsavel (sigla/cargo)\n- Registros com codigo MMS.BR.XX.FOR.XXX\n- Referencias normativas: RBAC, ISO, NR conforme contexto\n\nResponda SOMENTE JSON valido sem markdown:\n{"titulo":"TITULO","objetivo":"texto","referencias":["r1"],"termos":[{"sigla":"X","definicao":"Y"}],"responsabilidades":[{"responsavel":"SIGLA - Cargo","acoes":["a1"]}],"epis":["e1"],"equipamentos":["eq1"],"etapas":[{"numero":"6.1","titulo":"T","responsavel":"R","acoes":["a1"]}],"registros":["MMS.BR.XX.FOR.XXX - Nome"],"fluxo":[{"id":"1","texto":"Texto","tipo":"inicio","proximo":"2"}]}';
-
+ 
   try {
-    var r = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        model:'claude-sonnet-4-20250514',
-        max_tokens:1000,
-        system: sys,
-        messages:[{role:'user', content:'Gere o POP com base nesta descricao:\n\n' + transcript}]
-      })
+    var d = await callClaude({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1000,
+      system: sys,
+      messages:[{role:'user', content:'Gere o POP com base nesta descricao:\n\n' + transcript}]
     });
-    if(!r.ok) throw new Error('API ' + r.status);
-    var d = await r.json();
     var raw = d.content ? d.content.filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('').trim() : '';
     raw = raw.replace(/^```json\s*/,'').replace(/\s*```$/,'').trim();
     return JSON.parse(raw);
   } catch(e) {
-    console.warn('Claude POP fallback:', e.message);
+    console.warn('Claude POP:', e.message);
+    if(e.message && e.message.indexOf('WORKER_URL') >= 0) {
+      showToast('Configure o WORKER_URL no index.html para gerar POPs reais');
+    }
     return demoPopData();
   }
 }
-
+ 
 // RENDER POP
 function renderPOP(transcript, d) {
   document.getElementById('transcOut').textContent = transcript;
@@ -779,7 +817,7 @@ function renderPOP(transcript, d) {
   html += field('7. Registros', tags(d.registros||[], 'reg'));
   document.getElementById('popBody').innerHTML = html;
 }
-
+ 
 function field(k, v) {
   return '<div class="pop-field"><div class="pop-key">' + k + '</div><div class="pop-val">' + v + '</div></div>';
 }
@@ -804,7 +842,7 @@ function etapasList(arr) {
     return '<div class="etapa"><div class="etapa-n">' + esc(e.numero) + '</div><div class="etapa-t">' + esc(e.titulo) + '</div><div class="etapa-r">' + esc(e.responsavel) + '</div><ul>' + acts + '</ul></div>';
   }).join('') + '</div>';
 }
-
+ 
 // EXPORT DOC
 function exportDoc() {
   if(!popData){ showToast('Gere o POP primeiro'); return; }
@@ -820,7 +858,7 @@ function exportDoc() {
   URL.revokeObjectURL(url);
   showToast('POP exportado!');
 }
-
+ 
 function buildDocHTML(d, m, today) {
   var refs  = (d.referencias||[]).map(function(r){ return '<li>' + r + '</li>'; }).join('');
   var terms = (d.termos||[]).map(function(t){ return '<li><b>' + t.sigla + ':</b> ' + t.definicao + '</li>'; }).join('');
@@ -829,7 +867,7 @@ function buildDocHTML(d, m, today) {
   var eqps  = (d.equipamentos||[]).map(function(e){ return '<li>' + e + '</li>'; }).join('');
   var etps  = (d.etapas||[]).map(function(e){ return '<div style="border:1px solid #ccc;padding:8pt;margin-bottom:6pt;"><p><b>' + e.numero + ' - ' + e.titulo + '</b></p><p style="font-style:italic;color:#666;">Responsavel: ' + e.responsavel + '</p><ul>' + (e.acoes||[]).map(function(a){ return '<li>' + a + '</li>'; }).join('') + '</ul></div>'; }).join('');
   var regs  = (d.registros||[]).map(function(r){ return '<li>' + r + '</li>'; }).join('');
-
+ 
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:10pt;margin:2cm;}.logo{font-weight:bold;font-size:14pt;color:#E8210A;}.hdr{width:100%;border-collapse:collapse;border:1px solid #000;margin-bottom:12pt;}.hdr td{border:1px solid #000;padding:4pt 6pt;font-size:9pt;vertical-align:top;}.sign{width:100%;border-collapse:collapse;margin-bottom:8pt;}.sign td{border:1px solid #000;padding:6pt;font-size:9pt;width:33%;text-align:center;}.sec{font-weight:bold;font-size:10pt;margin-top:12pt;margin-bottom:4pt;border-bottom:1px solid #ccc;padding-bottom:2pt;}.rev{width:100%;border-collapse:collapse;margin-top:8pt;}.rev th{background:#E8210A;color:white;padding:4pt 8pt;font-size:9pt;text-align:left;}.rev td{border:1px solid #ccc;padding:4pt 8pt;font-size:9pt;}.footer{background:#E8210A;color:white;font-size:8pt;padding:4pt;text-align:center;margin:8pt 0;}</style></head><body>'
   + '<table class="hdr"><tr>'
   + '<td style="width:15%;text-align:center;" class="logo">med+<br><span style="font-size:8pt;color:#000;">Group</span></td>'
@@ -853,7 +891,7 @@ function buildDocHTML(d, m, today) {
   + '<div class="sec">7. REGISTROS</div><ul>' + regs + '</ul>'
   + '</body></html>';
 }
-
+ 
 // MIRO PAYLOAD
 function buildMiro(d) {
   var fluxo = d.fluxo || [];
@@ -889,7 +927,7 @@ function buildMiro(d) {
   };
   document.getElementById('miroCode').textContent = JSON.stringify(payload, null, 2);
 }
-
+ 
 function buildSummary(d) {
   var m = currentMeta;
   var rows = [
@@ -908,7 +946,7 @@ function buildSummary(d) {
   }).join('');
   document.getElementById('summaryBody').innerHTML = html;
 }
-
+ 
 // DEMO DATA
 function demoPopData() {
   return {
@@ -947,7 +985,7 @@ function demoPopData() {
     ]
   };
 }
-
+ 
 // UTILS
 function copyMiro() {
   var txt = document.getElementById('miroCode').textContent;
